@@ -132,12 +132,16 @@ goes ahead. Deleting or pruning a milestone clears <code>parent</code> on its ch
 |---|---|
 | <code>PARK_DB</code> | <code>~/.local/share/park/park.db</code> (XDG-aware) |
 | <code>PARK_SYNC_DIR</code> | unset; when set, park writes and reads sync logs there |</p>
+<p>To test with a throwaway database, unset <code>PARK_SYNC_DIR</code> as well. While it is
+set, every database you point park at reads and writes the same sync log, so
+test items reach your real items:</p>
+<pre><code class="language-bash">env -u PARK_SYNC_DIR PARK_DB=/tmp/park-test.db park list
+</code></pre>
 <h2>Sync across machines</h2>
 <p>To use park on more than one machine, give each machine its own log file in a
 shared folder. Set <code>PARK_SYNC_DIR</code> to a folder your file syncer keeps in step,
 and leave <code>PARK_DB</code> on its local default:</p>
-<pre><code class="language-bash">export PARK_DB=&quot;$HOME/.local/share/park/park.db&quot;
-export PARK_SYNC_DIR=&quot;$HOME/sync/park&quot;
+<pre><code class="language-bash">export PARK_SYNC_DIR=&quot;$HOME/sync/park&quot;
 </code></pre>
 <p>Each machine appends its changes to <code>&lt;hostname&gt;.jsonl</code> and never writes another
 machine's file, so the syncer has no conflicts to resolve. On each run, park
