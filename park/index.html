@@ -85,6 +85,8 @@ park add --name &quot;child&quot; --parent 240   # group under a milestone (240,
 park edit &lt;id&gt; --parent 240        # set the parent; --parent &quot;&quot; clears it
 park add --name &quot;x&quot; --remote git@github.com:me/other.git   # file under another repo's remote
 park edit &lt;id&gt; --remote &lt;url&gt;      # move to another remote (clears the branch); --remote &quot;&quot; clears both
+park add --name &quot;x&quot; --due 2026-12-12   # move it to the top of the session hook on that date (YYYY-MM-DD)
+park edit &lt;id&gt; --due 2026-12-12    # set the date; --due &quot;&quot; clears it
 park list                          # active items
 park list --current                # scope to current git remote + branch
 park list --status resolved        # resolved items
@@ -189,12 +191,12 @@ or pass <code>--agent claude</code>, <code>--agent codex</code>, or <code>--sett
 resolves its git remote, and injects that repo's active items as session context, one
 line per item with its name and tags. Items parked on the current branch come first,
 then items tagged with the ticket key in the branch name (<code>ABC-123</code> for
-<code>ABC-123-slug</code> or <code>feature/ABC-123-slug</code>, <code>1234</code> for <code>1234-slug</code>), then the rest, newest first. Tags that the name already contains are left out,
+<code>ABC-123-slug</code> or <code>feature/ABC-123-slug</code>, <code>1234</code> for <code>1234-slug</code>), then the rest, newest first. An item with a due date after today goes last. Tags that the name already contains are left out,
 so more items fit in the part of the context the agent reads. To keep every tag, change the
-hook command to <code>park hook run --compact=false</code>. The agent runs <code>park search</code> or
+hook command to <code>park hook run --compact=false</code>. Items whose due date is today or earlier come first, in a <code>Due:</code> block that lists such items for this repo and items filed with no remote (the 5 most overdue; the rest join the ranked list), so a no-remote item reaches you in every session. A line ends with the due date when the item has one. The agent runs <code>park search</code> or
 <code>park list --tag</code> for the detail. You also
 see a short summary of the parked items, so you know the hook ran. It
-prints nothing when there is no remote, no database, or nothing parked — a session that
+prints nothing when there is no database, or when this repo has no active items and no unfiled items are due — a session that
 opens with a hook error is worse than one with no hook.</p>
 <p>For Claude Code, the installer also adds <code>park hook file</code>, a <code>PostToolUse</code> hook on <code>Read</code>,
 <code>Edit</code>, <code>Write</code> and <code>MultiEdit</code>. When the agent touches a file that an active item names,
