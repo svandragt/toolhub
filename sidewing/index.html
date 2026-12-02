@@ -74,9 +74,9 @@
 <ul>
 <li>Scans a plugins directory for executable files with xbar-style refresh intervals such as <code>clock.5s.sh</code> or <code>disk.1m.py</code></li>
 <li>Runs each plugin on its own refresh schedule</li>
-<li>Uses the first pre-<code>---</code> line as the visible bar label</li>
+<li>Shows the pre-<code>---</code> lines as the bar label, one after another when there are several</li>
 <li>Uses lines after <code>---</code> as menu items</li>
-<li>Supports menu separators, disabled items, basic nested indentation, <code>href=...</code>, <code>shell=...</code>, <code>paramN=...</code>, and <code>refresh=true</code></li>
+<li>Supports menu separators, disabled items, basic nested indentation, <code>href=...</code>, <code>shell=...</code>, <code>paramN=...</code>, <code>refresh=true</code>, and <code>length=...</code></li>
 <li>Adds a right-aligned app menu with plugin-folder, desktop-entry, autostart, reserve-space, and refresh-all actions</li>
 <li>Seeds the user plugin directory with bundled example plugins on first launch</li>
 <li>Prefers a non-primary monitor and falls back to the primary monitor if needed</li>
@@ -87,7 +87,7 @@
 <h2>Current Limitations</h2>
 <p>The implementation is narrower than the long-term spec.</p>
 <ul>
-<li>X11 placement is implemented; Wayland support is not</li>
+<li>The bar window is X11 only; on Wayland, plugin titles and menus appear in wingpanel through the Sidewing indicator (see <a href="#display-mode">Display mode</a>)</li>
 <li>Unsupported xbar metadata is ignored</li>
 <li>Only the first bar line is shown as the visible title</li>
 <li>Maximized-window tracking, focus-loss menu dismissal, and reserve-space behavior are implemented for X11 only</li>
@@ -157,6 +157,19 @@ running. The reload is exposed as a GApplication action, so
 keybinding or a script that has just installed a new plugin.</p>
 <p>Each plugin's own popover ends with a footer containing a <strong>Refresh</strong> button and, when the plugin declares variables, an <strong>Edit Variables…</strong> button that opens a generated form (see <a href="#plugin-variables">Plugin Variables</a>).</p>
 <p>On X11, Sidewing also detects whether the selected monitor currently has a maximized window. That state is checked when the bar appears and then polled periodically so the bar can switch between its translucent and opaque styles as window state changes.</p>
+<h2>Display mode</h2>
+<p>The bar window needs X11. On elementary OS with Wayland, the window manager cannot place it, so the plugin titles and menus appear in wingpanel instead, once the Sidewing wingpanel indicator is installed. Sidewing keeps running the plugins and handles every click.
+For a native build, install the Wingpanel and GTK 3 development packages and configure Meson with <code>-Dindicator=enabled</code>. Meson installs the module into Wingpanel’s system indicator directory. It loads the next time Wingpanel starts. On a Debian-based Pantheon system with the Wingpanel development package available, build both packages with <code>dpkg-buildpackage -Ppkg.sidewing.indicator -us -uc -b</code>.</p>
+<p>To choose where the titles appear, set <code>display_mode</code> in the <code>[general]</code> section of <code>~/.config/sidewing/config.ini</code>:</p>
+<pre><code class="language-ini">[general]
+display_mode=auto
+</code></pre>
+<ul>
+<li><code>auto</code> (default) shows the bar on X11. On Wayland, it hides the bar while the wingpanel indicator is running and shows it again when the indicator stops.</li>
+<li><code>bar</code> always shows the bar.</li>
+<li><code>indicator</code> never shows the bar. Sidewing keeps running in the background for the indicator.</li>
+</ul>
+<p>Restart Sidewing after you change the setting.</p>
 <h2>Plugin Naming</h2>
 <p>Plugins must be executable files whose filenames encode the refresh interval:</p>
 <pre><code class="language-text">name.10s.sh
@@ -185,7 +198,10 @@ Disabled item | disabled=true
 </code></pre>
 <p>Current behavior:</p>
 <ul>
-<li>The first non-empty line before <code>---</code> becomes the bar title</li>
+<li>Every non-empty line before <code>---</code> is a bar title, each with its own metadata</li>
+<li>With several titles, the bar shows them in turn and switches every 3 seconds</li>
+<li>One title shows without a timer</li>
+<li>Output without <code>---</code> has no menu items, and every line is a title</li>
 <li>Lines after <code>---</code> become menu items</li>
 <li><code>---</code> inside the menu becomes a separator</li>
 <li>Leading <code>--</code> increases indentation depth for menu items</li>
@@ -199,6 +215,7 @@ Disabled item | disabled=true
 <li><code>terminal=true</code> (runs the command inside a detected terminal emulator: honours <code>$TERMINAL</code>, then falls back through <code>x-terminal-emulator</code>, <code>gnome-terminal</code>, <code>konsole</code>, <code>xfce4-terminal</code>, <code>alacritty</code>, <code>kitty</code>, <code>wezterm</code>, <code>foot</code>, <code>tilix</code>, <code>xterm</code>)</li>
 <li><code>refresh=true</code> (items whose only effect is <code>refresh=true</code> are hidden — the popover footer's Refresh button covers that case)</li>
 <li><code>disabled=true</code></li>
+<li><code>length=N</code> (on a title line, shows at most <code>N</code> characters and adds <code>…</code> when the title is longer; counts characters, not bytes; ignored when <code>N</code> is not a positive whole number)</li>
 </ul>
 <p>Environment variables set for plugins:</p>
 <ul>

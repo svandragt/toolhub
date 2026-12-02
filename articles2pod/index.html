@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>articles2pod</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link rel="alternate" type="application/atom+xml" title="~/tools" href="../feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <span class="site-header__name"><a href="../index.html">~/tools</a></span>
+      
+    </div>
+  </header>
+
+  <main>
+    
+<div class="project-header">
+  <a class="project-header__back" href="../index.html">&#8592; all projects</a>
+
+  <h1>articles2pod</h1>
+
+  
+  <div class="project-header__desc">Turn read-it-later articles into a private podcast feed with Kokoro TTS</div>
+  
+
+  <div class="project-header__meta">
+    <span class="badge badge--type">repo</span>
+    
+    
+    <span class="badge">MIT</span>
+    
+  </div>
+
+  <div class="project-header__actions">
+    
+    
+    
+    <a class="btn" href="https://github.com/svandragt/articles2pod">&#8599; GitHub</a>
+    
+  </div>
+</div>
+
+<div class="readme">
+  <h1>articles2pod</h1>
+<p>Listen to your reading list. articles2pod turns web articles into MP3s read aloud by the <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> text-to-speech model, and builds a podcast feed that any podcast app can subscribe to. It can read articles from URLs that you give it, or from bookmarks that you tag in Instapaper.</p>
+<h2>Requirements</h2>
+<ul>
+<li><a href="https://docs.astral.sh/uv/">uv</a></li>
+<li><code>ffmpeg</code></li>
+<li>A web server that serves one directory, so that your podcast app can download the feed and the MP3s</li>
+</ul>
+<p>The voice model runs on your CPU. An article of about 4,500 words takes around 3 minutes on a 12-core laptop.</p>
+<h2>Install</h2>
+<pre><code class="language-sh">git clone https://github.com/svandragt/articles2pod.git
+cd articles2pod
+uv sync
+</code></pre>
+<p>The first run downloads the voice model, about 300 MB.</p>
+<h2>Turn articles into episodes</h2>
+<p>Give the script one or more article URLs, the directory to write to, and the public URL of that directory:</p>
+<pre><code class="language-sh">uv run articles2pod.py https://example.com/some-article \
+  --out ./podcast --base-url https://my-server.example/podcast
+</code></pre>
+<p>The script writes one MP3 per article and a <code>feed.xml</code> to <code>./podcast</code>. Copy or serve that directory at the <code>--base-url</code> address, then subscribe to <code>https://my-server.example/podcast/feed.xml</code> in your podcast app.</p>
+<p>You can run the same command again with more URLs. The script skips URLs that it has already made into episodes, and adds the new ones to the feed. It compares URLs exactly, so the same article at a URL with extra tracking parameters becomes a second episode.</p>
+<p>To choose a different voice or feed title, use <code>--voice</code> and <code>--title</code>:</p>
+<pre><code class="language-sh">uv run articles2pod.py https://example.com/some-article \
+  --out ./podcast --base-url https://my-server.example/podcast \
+  --voice bm_george --title &quot;My listening list&quot;
+</code></pre>
+<p>Only voices whose names start with <code>b</code> (British English) or <code>a</code> (American English) work. The default voice is <code>bf_emma:0.4,af_heart:0.6</code>, a blend with a British accent.</p>
+<p>You can also blend voices by weight, for example <code>--voice bf_emma:0.4,af_heart:0.6</code>. The first voice in the list sets the accent. To change the speaking rate, use <code>--speed</code>, for example <code>--speed 0.95</code>.</p>
+<h2>Read articles from Instapaper</h2>
+<p>To turn Instapaper bookmarks into episodes, tag them in Instapaper and pass the tag to the script.</p>
+<ol>
+<li>
+<p>Create an application at <a href="https://www.instapaper.com/developers/applications">instapaper.com/developers/applications</a>. Name it after your own copy, for example <code>articles2pod</code>. If the form asks for a callback URL, enter <code>http://localhost/callback</code>. The script doesn't use it.</p>
+</li>
+<li>
+<p>Select the application and click <strong>Generate access token</strong>. Instapaper shows the token once, so save it in a file that only you can read:</p>
+<pre><code class="language-sh">mkdir -p ~/.config/articles2pod
+install -m 600 /dev/stdin ~/.config/articles2pod/token   # paste the token, press Enter, then press Ctrl-D
+</code></pre>
+</li>
+<li>
+<p>In Instapaper, tag the articles you want to hear, for example with <code>listen</code>.</p>
+</li>
+<li>
+<p>Run the script with the tag and the token:</p>
+<pre><code class="language-sh">INSTAPAPER_TOKEN=$(cat ~/.config/articles2pod/token) uv run articles2pod.py \
+  --instapaper listen --out ./podcast --base-url https://my-server.example/podcast
+</code></pre>
+</li>
+</ol>
+<p>The script reads each tagged bookmark as Instapaper saved it, so it also works for emailed newsletters and pages that need a login. After it makes an episode, it <strong>archives the bookmark</strong> in Instapaper and replaces its tag with the same tag plus <code>-archived</code>, for example <code>listen-archived</code>. A bookmark that already has an episode, for example because you gave its URL earlier, is archived without a new episode.</p>
+<p>If the script fails on a bookmark, the bookmark stays tagged and the next run tries it again. If only the tag change fails, the bookmark is archived but keeps its old tag, and the script does not try the tag change again. If Instapaper limits the number of requests (HTTP 429), the script stops reading bookmarks, and the rest wait for the next run.</p>
+<p>The script skips some bookmarks and leaves them tagged:</p>
+<ul>
+<li>bookmarks that Instapaper marks as paywalled, because Instapaper may hold only a preview of the article</li>
+<li>bookmarks that are not articles, emails, plain text or Markdown, such as videos or PDFs</li>
+</ul>
+<p>The script checks skipped bookmarks again on every run. To stop that, remove the tag from them.</p>
+<p>You can combine article URLs and <code>--instapaper</code> in one run.</p>
+<h2>Publish to your own server</h2>
+<p>Podcast apps such as Overcast fetch the feed from their own servers, so the feed must be on a public HTTPS address. You need SSH access to the server, and rsync 3.2.3 or later on both your computer and the server.</p>
+<ol>
+<li>
+<p>Create a random path:</p>
+<pre><code class="language-sh">openssl rand -hex 16
+</code></pre>
+</li>
+<li>
+<p>Save the destination and the public URL in <code>~/.config/articles2pod/publish.env</code>, with mode 600. Use the random path in both:</p>
+<pre><code class="language-sh">mkdir -p ~/.config/articles2pod
+install -m 600 /dev/stdin ~/.config/articles2pod/publish.env &lt;&lt;'EOF'
+PODCAST_DEST=my-server:/var/www/example.com/html/podcast/&lt;random&gt;/
+PODCAST_BASE_URL=https://example.com/podcast/&lt;random&gt;
+EOF
+</code></pre>
+</li>
+<li>
+<p>Run <code>make run</code>. It makes episodes from the bookmarks tagged <code>listen</code> (use <code>make run TAG=other</code> for another tag), then uploads the directory. To upload without making episodes, run <code>make publish</code>.</p>
+<p>To check the text before it's read aloud, run <code>make review</code> first (with the same <code>TAG</code> as <code>make run</code>, such as <code>make review TAG=other</code>). It writes each new article to <code>podcast/review/&lt;id&gt;.txt</code> (line 1 the title, line 2 the author, then a blank line and the text). Delete any lines you don't want to hear, then run <code>make run</code>, which reads your edited files.</p>
+</li>
+<li>
+<p>In your podcast app, subscribe to the <code>PODCAST_BASE_URL</code> from step 2 followed by <code>/feed.xml</code>, for example <code>https://example.com/podcast/&lt;random&gt;/feed.xml</code>.</p>
+</li>
+</ol>
+<p>The path is what keeps the feed private, because it contains other people's articles. Don't share it, and don't submit the feed to a podcast directory.</p>
+<p>The upload sends only the MP3s, then <code>feed.xml</code>. Other files in the directory, such as <code>episodes.json</code>, stay on your machine. If an upload fails, run <code>make publish</code> to try again.</p>
+<h2>Run the tests</h2>
+<pre><code class="language-sh">make test
+</code></pre>
+<p>This runs <code>uv run pytest</code>. The tests don't need a network connection or the voice model.</p>
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    Built with <a href="https://tools.vandragt.com/toolhub/">ToolHub</a>
+  </footer>
+</body>
+</html>
