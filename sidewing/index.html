@@ -89,7 +89,6 @@
 <ul>
 <li>The bar window is X11 only; on Wayland, plugin titles and menus appear in wingpanel through the Sidewing indicator (see <a href="#display-mode">Display mode</a>)</li>
 <li>Unsupported xbar metadata is ignored</li>
-<li>Only the first bar line is shown as the visible title</li>
 <li>Maximized-window tracking, focus-loss menu dismissal, and reserve-space behavior are implemented for X11 only</li>
 </ul>
 <h2>Install</h2>
@@ -215,7 +214,7 @@ Disabled item | disabled=true
 <li><code>terminal=true</code> (runs the command inside a detected terminal emulator: honours <code>$TERMINAL</code>, then falls back through <code>x-terminal-emulator</code>, <code>gnome-terminal</code>, <code>konsole</code>, <code>xfce4-terminal</code>, <code>alacritty</code>, <code>kitty</code>, <code>wezterm</code>, <code>foot</code>, <code>tilix</code>, <code>xterm</code>)</li>
 <li><code>refresh=true</code> (items whose only effect is <code>refresh=true</code> are hidden — the popover footer's Refresh button covers that case)</li>
 <li><code>disabled=true</code></li>
-<li><code>length=N</code> (on a title line, shows at most <code>N</code> characters and adds <code>…</code> when the title is longer; counts characters, not bytes; ignored when <code>N</code> is not a positive whole number)</li>
+<li><code>length=N</code> (on a title line, keeps the first <code>N</code> characters and adds <code>…</code> when the title is longer; counts characters, not bytes; ignored when <code>N</code> is not a positive whole number)</li>
 </ul>
 <p>Environment variables set for plugins:</p>
 <ul>
