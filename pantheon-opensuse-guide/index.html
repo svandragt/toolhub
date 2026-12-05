@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pantheon-opensuse-guide</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link rel="alternate" type="application/atom+xml" title="~/tools" href="../feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <span class="site-header__name"><a href="../index.html">~/tools</a></span>
+      
+    </div>
+  </header>
+
+  <main>
+    
+<div class="project-header">
+  <a class="project-header__back" href="../index.html">&#8592; all projects</a>
+
+  <h1>pantheon-opensuse-guide</h1>
+
+  
+  <div class="project-header__desc">Install the Pantheon desktop on openSUSE Leap 16.0 and Tumbleweed with packages from the Open Build Service.</div>
+  
+
+  <div class="project-header__meta">
+    <span class="badge badge--type">repo</span>
+    
+    <span class="badge">desktop-environment</span>
+    
+    <span class="badge">open-build-service</span>
+    
+    <span class="badge">opensuse</span>
+    
+    <span class="badge">opensuse-leap</span>
+    
+    <span class="badge">opensuse-tumbleweed</span>
+    
+    <span class="badge">pantheon</span>
+    
+    
+  </div>
+
+  <div class="project-header__actions">
+    
+    <a class="btn btn--primary" href="https://build.opensuse.org/project/show/home:Pacifika:branches:X11:Pantheon">&#8599; Website</a>
+    
+    
+    
+    <a class="btn" href="https://github.com/svandragt/pantheon-opensuse-guide">&#8599; GitHub</a>
+    
+  </div>
+</div>
+
+<div class="readme">
+  <h1>Pantheon on openSUSE</h1>
+<p>Install the elementary OS desktop on Leap 16.0 or Tumbleweed. These commands use X11:Pantheon and the Pacifika OBS branch. Priority 90 makes zypper prefer the branch packages where the two repositories overlap.</p>
+<h2>Leap 16.0</h2>
+<pre><code class="language-sh">sudo zypper ar -f https://download.opensuse.org/repositories/X11:/Pantheon/16.0/X11:Pantheon.repo
+sudo zypper ar -f -p 90 https://download.opensuse.org/repositories/home:/Pacifika:/branches:/X11:/Pantheon/16.0/home:Pacifika:branches:X11:Pantheon.repo
+sudo zypper --gpg-auto-import-keys ref
+sudo zypper in -t pattern pantheon
+sudo systemctl set-default graphical.target
+</code></pre>
+<p>Reboot and choose Secure Session (Wayland) or Classic Session (X11) at the login screen.</p>
+<h2>Tumbleweed</h2>
+<pre><code class="language-sh">sudo zypper ar -f https://download.opensuse.org/repositories/X11:/Pantheon/openSUSE_Factory/X11:Pantheon.repo
+sudo zypper ar -f -p 90 https://download.opensuse.org/repositories/home:/Pacifika:/branches:/X11:/Pantheon/openSUSE_Factory/home:Pacifika:branches:X11:Pantheon.repo
+sudo zypper --gpg-auto-import-keys ref
+sudo zypper in -t pattern pantheon
+sudo systemctl set-default graphical.target
+</code></pre>
+<p>Reboot and choose Secure Session (Wayland) at the login screen.</p>
+<h2>Existing desktops</h2>
+<p>You can keep your current login screen and choose Pantheon from its session menu. To switch to the Pantheon login screen, run the following after installation and reboot.</p>
+<pre><code class="language-sh">sudo update-alternatives --set default-displaymanager /usr/lib/X11/displaymanagers/lightdm
+</code></pre>
+<p>To restore automatic selection, run <code>sudo update-alternatives --auto default-displaymanager</code> and reboot.</p>
+<h2>Build and test</h2>
+<p>To rebuild Gala locally with Docker and your OBS account, run <code>./build.sh home:Pacifika:branches:X11:Pantheon gala openSUSE_Factory x86_64</code>.</p>
+<p>To test a fresh install in a temporary LXD VM, run <code>./smoke-test.sh</code> for Leap 16.0 or <code>./smoke-test.sh images:opensuse/tumbleweed</code> for Tumbleweed. The script installs the pattern, checks the available desktop sessions and deletes the VM.</p>
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    Built with <a href="https://tools.vandragt.com/toolhub/">ToolHub</a>
+  </footer>
+</body>
+</html>

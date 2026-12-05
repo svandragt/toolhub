@@ -3,10 +3,26 @@
   <id>https://tools.vandragt.com/feed.xml</id>
   <title>~/tools</title>
   <subtitle>Tools &amp; Projects</subtitle>
-  <updated>2026-11-28T10:33:29Z</updated>
+  <updated>2026-12-04T22:58:50Z</updated>
   <link rel="alternate" type="text/html" href="https://tools.vandragt.com"/>
   <link rel="self" type="application/atom+xml" href="https://tools.vandragt.com/feed.xml"/>
   <author><name>svandragt</name></author>
+  
+  <entry>
+    <id>https://github.com/svandragt/pantheon-opensuse-guide</id>
+    <title>pantheon-opensuse-guide</title>
+    <updated>2026-12-04T22:58:50Z</updated>
+    <published>2026-12-04T22:58:50Z</published>
+    <link rel="alternate" type="text/html" href="https://github.com/svandragt/pantheon-opensuse-guide"/>
+    <summary>Install the Pantheon desktop on openSUSE Leap 16.0 and Tumbleweed with packages from the Open Build Service.</summary>
+    <category term="desktop-environment"/>
+    <category term="open-build-service"/>
+    <category term="opensuse"/>
+    <category term="opensuse-leap"/>
+    <category term="opensuse-tumbleweed"/>
+    <category term="pantheon"/>
+    
+  </entry>
   
   <entry>
     <id>https://github.com/svandragt/articles2pod</id>
@@ -291,22 +307,6 @@
     <category term="pantheon-desktop"/>
     <category term="vala"/>
     <category term="window-manager"/>
-    
-  </entry>
-  
-  <entry>
-    <id>https://github.com/svandragt/homebrew-tap</id>
-    <title>homebrew-tap</title>
-    <updated>2026-09-17T22:41:55Z</updated>
-    <published>2026-09-17T22:41:55Z</published>
-    <link rel="alternate" type="text/html" href="https://github.com/svandragt/homebrew-tap"/>
-    <summary>Homebrew tap for vivace</summary>
-    <category term="composer"/>
-    <category term="homebrew"/>
-    <category term="homebrew-formula"/>
-    <category term="homebrew-tap"/>
-    <category term="php"/>
-    <category term="vivace"/>
     
   </entry>
   
