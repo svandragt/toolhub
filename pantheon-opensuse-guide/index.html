@@ -57,6 +57,7 @@
 
 <div class="readme">
   <h1>Pantheon on openSUSE</h1>
+<p><img src="images/pantheon-desktop.png" alt="Pantheon desktop on openSUSE Tumbleweed with Fastfetch in a terminal" /></p>
 <p>Install the elementary OS desktop on Leap 16.0 or Tumbleweed. These commands use X11:Pantheon and the Pacifika OBS branch. Priority 90 makes zypper prefer the branch packages where the two repositories overlap.</p>
 <h2>Leap 16.0</h2>
 <pre><code class="language-sh">sudo zypper ar -f https://download.opensuse.org/repositories/X11:/Pantheon/16.0/X11:Pantheon.repo
@@ -66,7 +67,7 @@ sudo zypper in -t pattern pantheon
 sudo systemctl set-default graphical.target
 </code></pre>
 <p>Reboot and choose Secure Session (Wayland) or Classic Session (X11) at the login screen.</p>
-<h2>Tumbleweed</h2>
+<h2>Tumbleweed (rolling)</h2>
 <pre><code class="language-sh">sudo zypper ar -f https://download.opensuse.org/repositories/X11:/Pantheon/openSUSE_Factory/X11:Pantheon.repo
 sudo zypper ar -f -p 90 https://download.opensuse.org/repositories/home:/Pacifika:/branches:/X11:/Pantheon/openSUSE_Factory/home:Pacifika:branches:X11:Pantheon.repo
 sudo zypper --gpg-auto-import-keys ref
