@@ -76,7 +76,7 @@
 <li>Runs each plugin on its own refresh schedule</li>
 <li>Shows the pre-<code>---</code> lines as the bar label, one after another when there are several</li>
 <li>Uses lines after <code>---</code> as menu items</li>
-<li>Supports menu separators, disabled items, basic nested indentation, <code>href=...</code>, <code>shell=...</code>, <code>paramN=...</code>, <code>refresh=true</code>, and <code>length=...</code></li>
+<li>Supports menu separators, disabled items, basic nested indentation, <code>href=...</code>, <code>shell=...</code>, <code>paramN=...</code>, <code>refresh=true</code>, <code>length=...</code>, and, on bar titles, <code>icon=...</code> and <code>color=warning|error</code></li>
 <li>Adds a right-aligned app menu with plugin-folder, desktop-entry, autostart, reserve-space, and refresh-all actions</li>
 <li>Seeds the user plugin directory with bundled example plugins on first launch</li>
 <li>Prefers a non-primary monitor and falls back to the primary monitor if needed</li>
@@ -215,6 +215,8 @@ Disabled item | disabled=true
 <li><code>refresh=true</code> (items whose only effect is <code>refresh=true</code> are hidden — the popover footer's Refresh button covers that case)</li>
 <li><code>disabled=true</code></li>
 <li><code>length=N</code> (on a title line, keeps the first <code>N</code> characters and adds <code>…</code> when the title is longer; counts characters, not bytes; ignored when <code>N</code> is not a positive whole number)</li>
+<li><code>icon=NAME</code> (on a title line, shows the symbolic icon <code>NAME</code> from your icon theme, such as <code>drive-harddisk-symbolic</code>, before the title text; with empty text, only the icon shows)</li>
+<li><code>color=warning</code> or <code>color=error</code> (on a title line, colours the icon and text; other <code>color=</code> values are ignored on title lines). Example: <code>257G | icon=drive-harddisk-symbolic color=warning</code></li>
 </ul>
 <p>Environment variables set for plugins:</p>
 <ul>
