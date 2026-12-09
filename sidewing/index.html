@@ -225,6 +225,7 @@ Disabled item | disabled=true
 <li><code>XBAR=1</code></li>
 <li><code>SIDEWING_PLUGIN_PATH</code></li>
 <li><code>SIDEWING_PLUGIN_DIR</code></li>
+<li><code>SIDEWING_DISPLAY</code>: <code>indicator</code> when the wingpanel indicator shows the plugins, otherwise <code>bar</code>. Use it to print a shorter title in wingpanel. <code>sidewing run</code> always passes <code>bar</code>, so to test the <code>indicator</code> branch, run the plugin script directly with <code>SIDEWING_DISPLAY=indicator</code>.</li>
 </ul>
 <p>This renamed the older <code>STABA_*</code> variables. Existing plugins that read those names need to be updated.</p>
 <p>Plugins run with their own directory as the current working directory.</p>
