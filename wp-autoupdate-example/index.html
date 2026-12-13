@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>wp-autoupdate-example</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link rel="alternate" type="application/atom+xml" title="~/tools" href="../feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <span class="site-header__name"><a href="../index.html">~/tools</a></span>
+      
+    </div>
+  </header>
+
+  <main>
+    
+<div class="project-header">
+  <a class="project-header__back" href="../index.html">&#8592; all projects</a>
+
+  <h1>wp-autoupdate-example</h1>
+
+  
+  <div class="project-header__desc">WordPress starter template for multisite and single sites. Composer manages dependencies. GitHub Actions tests nightly updates and checks for security advisories hourly.</div>
+  
+
+  <div class="project-header__meta">
+    <span class="badge badge--type">repo</span>
+    
+    <span class="badge">composer</span>
+    
+    <span class="badge">dependabot</span>
+    
+    <span class="badge">dependency-management</span>
+    
+    <span class="badge">github-actions</span>
+    
+    <span class="badge">security-updates</span>
+    
+    <span class="badge">smoke-testing</span>
+    
+    <span class="badge">wordpress</span>
+    
+    <span class="badge">wordpress-multisite</span>
+    
+    <span class="badge">wordpress-starter</span>
+    
+    
+    <span class="badge">GPL-2.0</span>
+    
+  </div>
+
+  <div class="project-header__actions">
+    
+    
+    
+    <a class="btn" href="https://github.com/svandragt/wp-autoupdate-example">&#8599; GitHub</a>
+    
+  </div>
+</div>
+
+<div class="readme">
+  <h1>WordPress starter with tested updates</h1>
+<p>Attackers and defenders both use <a href="https://cloud.google.com/blog/topics/threat-intelligence/ai-vulnerability-exploitation-initial-access">AI to find software vulnerabilities</a>. Keeping WordPress up to date can feel like a chore, especially when you need to check that each update still works with your plugins and themes.</p>
+<p>This starter takes care of the repetitive work. It checks for known vulnerabilities hourly and tests routine updates nightly, so you can focus on changes that need your judgement.</p>
+<p>Start with a subdirectory multisite or set <code>WP_MULTISITE=false</code> for a single site. Composer manages WordPress, themes, local plugins and commercial ZIPs. GitHub Actions tests updates on fresh and existing installations in both modes. WordPress cannot install updates or edit code through the dashboard.</p>
+<p><strong>Automation stops at <code>main</code>.</strong> Connect your own deployment, backups and monitoring before relying on this for a live site.</p>
+<h2>Start here</h2>
+<ol>
+<li>Use this template to create a private repository.</li>
+<li>Follow <a href="docs/setup.md">Setup</a> to configure GitHub, test locally and prepare hosting.</li>
+<li>See <a href="docs/maintenance.md">Maintenance</a> to add plugins, investigate alerts or pause updates.</li>
+</ol>
+<h2>What happens automatically?</h2>
+<p>| When (UTC) | Action |
+| --- | --- |
+| Hourly at :17 | Check the committed lock for vulnerabilities and try eligible fixes. |
+| Nightly at 02:30 | Resolve routine updates after a 72-hour cooldown. Active security findings take priority. |
+| Weekly | Dependabot checks major Composer releases and GitHub Actions updates. |</p>
+<p>Routine updates must pass policy checks, fresh installs, upgrades and smoke tests in both modes. By default, successful routine changes go directly to <code>main</code>. <strong>Security fixes open review PRs by default.</strong> <a href="docs/setup.md#managed-pr-mode">Managed PR mode</a> is recommended for business sites and can auto-merge eligible fixes after required checks pass.</p>
+<p>Review major versions and vendor ZIPs yourself. Check <strong>Issues</strong> for unresolved findings and <strong>Actions</strong> for failed or missing runs. A clean audit covers only known advisories from available sources.</p>
+<h2>Features</h2>
+<h3>Dependency management</h3>
+<ul>
+<li><strong>Reproducible installs</strong> — Composer locks WordPress core, plugins and themes so each environment installs the same versions.</li>
+<li><strong>Tested automatic updates</strong> — Routine nightly updates reach <code>main</code> automatically once policy checks and WordPress tests pass.</li>
+<li><strong>Commercial plugin ZIPs</strong> — Commit a vendor archive and let Composer unpack it without tracking every plugin file in Git.</li>
+<li><strong>Major version review</strong> — Dependabot opens pull requests for major Composer upgrades and GitHub Actions updates.</li>
+<li><strong>Managed pull requests</strong> — Optionally route updates through protected branches and auto-merge eligible changes after required checks pass.</li>
+</ul>
+<h3>Security and reliability</h3>
+<ul>
+<li><strong>Security-aware cooldowns</strong> — Routine releases wait 72 hours, while fixes for high, critical or actively exploited vulnerabilities can qualify immediately.</li>
+<li><strong>Hourly vulnerability checks</strong> — GitHub Actions checks locked versions against known advisories and tracks unresolved findings in GitHub Issues.</li>
+<li><strong>Targeted security fixes</strong> — Compatible fixes can reach review even when another vulnerable package blocks the full update.</li>
+<li><strong>Advisory feed checks</strong> — A known vulnerable release helps detect missing advisory data, and incomplete audits block publication.</li>
+<li><strong>Commercial plugin checks</strong> — Archive verification and release age checks help flag unexpected ZIP changes and premature updates.</li>
+<li><strong>WordPress smoke tests</strong> — Fresh installs and upgrades exercise the homepage, login, REST API and multisite subsite, with checks for PHP fatal errors.</li>
+<li><strong>Update pause</strong> — Pause new update attempts during a change freeze while hourly vulnerability checks continue.</li>
+</ul>
+<h3>WordPress architecture</h3>
+<ul>
+<li><strong>Multisite by default</strong> — Start with a subdirectory network or set <code>WP_MULTISITE=false</code> for a single site.</li>
+<li><strong>Bespoke plugins</strong> — Keep custom plugins alongside the site in <code>packages/</code> and install them through Composer.</li>
+<li><strong>Dashboard restrictions</strong> — WordPress disables built-in code editors and installers so the web server can run without write access to application code.</li>
+<li><strong>Separate public directory</strong> — Serving only <code>public/</code> keeps private plugin archives and Composer files outside the web root.</li>
+</ul>
+<h2>Built on</h2>
+<ul>
+<li><strong><a href="https://wordpress.org/">WordPress</a></strong> — The content management system at the heart of the template.</li>
+<li><strong><a href="https://getcomposer.org/">Composer</a></strong> — Dependency management, reproducible installs and release cooldowns.</li>
+<li><strong><a href="https://roots.io/">Roots</a></strong> — Composer packages for WordPress core and its installer.</li>
+<li><strong><a href="https://wp-packages.org/">WP Packages</a></strong> — Composer packages for WordPress.org plugins and themes.</li>
+<li><strong><a href="https://github.com/typisttech/wpsecadv">WP Sec Adv</a></strong> — WordPress vulnerability advisories for Composer.</li>
+<li><strong><a href="https://wp-cli.org/">WP-CLI</a></strong> — Automated WordPress installation and upgrade testing.</li>
+<li><strong><a href="https://github.com/features/actions">GitHub Actions</a></strong> — Scheduled updates and automated testing.</li>
+<li><strong><a href="https://github.com/dependabot">Dependabot</a></strong> — Major Composer upgrades and GitHub Actions updates.</li>
+</ul>
+<h2>Security</h2>
+<p><a href="SECURITY.md">Report a vulnerability privately</a>.</p>
+<h2>Licence</h2>
+<p>This template and its example plugins are licensed under the <a href="LICENSE">GNU General Public License v2.0 or later</a>. Third-party packages retain their own licences.</p>
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    Built with <a href="https://tools.vandragt.com/toolhub/">ToolHub</a>
+  </footer>
+</body>
+</html>

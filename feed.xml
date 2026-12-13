@@ -3,10 +3,29 @@
   <id>https://tools.vandragt.com/feed.xml</id>
   <title>~/tools</title>
   <subtitle>Tools &amp; Projects</subtitle>
-  <updated>2026-12-04T22:58:50Z</updated>
+  <updated>2026-12-12T12:28:47Z</updated>
   <link rel="alternate" type="text/html" href="https://tools.vandragt.com"/>
   <link rel="self" type="application/atom+xml" href="https://tools.vandragt.com/feed.xml"/>
   <author><name>svandragt</name></author>
+  
+  <entry>
+    <id>https://github.com/svandragt/wp-autoupdate-example</id>
+    <title>wp-autoupdate-example</title>
+    <updated>2026-12-12T12:28:47Z</updated>
+    <published>2026-12-11T23:13:30Z</published>
+    <link rel="alternate" type="text/html" href="https://github.com/svandragt/wp-autoupdate-example"/>
+    <summary>WordPress starter template for multisite and single sites. Composer manages dependencies. GitHub Actions tests nightly updates and checks for security advisories hourly.</summary>
+    <category term="composer"/>
+    <category term="dependabot"/>
+    <category term="dependency-management"/>
+    <category term="github-actions"/>
+    <category term="security-updates"/>
+    <category term="smoke-testing"/>
+    <category term="wordpress"/>
+    <category term="wordpress-multisite"/>
+    <category term="wordpress-starter"/>
+    
+  </entry>
   
   <entry>
     <id>https://github.com/svandragt/pantheon-opensuse-guide</id>
@@ -291,22 +310,6 @@
     <published>2026-10-13T13:01:48Z</published>
     <link rel="alternate" type="text/html" href="https://github.com/svandragt/tab-filter"/>
     <summary>Firefox extension: fuzzy-search open tabs and switch with the keyboard</summary>
-    
-  </entry>
-  
-  <entry>
-    <id>https://github.com/svandragt/gala-xy</id>
-    <title>gala-xy</title>
-    <updated>2026-09-21T09:20:04Z</updated>
-    <published>2026-07-21T13:08:41Z</published>
-    <link rel="alternate" type="text/html" href="https://github.com/svandragt/gala-xy"/>
-    <summary>Gala window manager plugin adding a focus border and Alt-Tab-style switching</summary>
-    <category term="elementaryos"/>
-    <category term="gala"/>
-    <category term="mutter"/>
-    <category term="pantheon-desktop"/>
-    <category term="vala"/>
-    <category term="window-manager"/>
     
   </entry>
   
