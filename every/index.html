@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>every</title>
+  <link rel="stylesheet" href="../static/style.css">
+  <link rel="alternate" type="application/atom+xml" title="~/tools" href="../feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <span class="site-header__name"><a href="../index.html">~/tools</a></span>
+      
+    </div>
+  </header>
+
+  <main>
+    
+<div class="project-header">
+  <a class="project-header__back" href="../index.html">&#8592; all projects</a>
+
+  <h1>every</h1>
+
+  
+  <div class="project-header__desc">A self-hosted activity tracker that learns when recurring tasks are due. Go, SQLite, Svelte and optional ntfy reminders.</div>
+  
+
+  <div class="project-header__meta">
+    <span class="badge badge--type">repo</span>
+    
+    
+    <span class="badge">GPL-3.0</span>
+    
+  </div>
+
+  <div class="project-header__actions">
+    
+    
+    
+    <a class="btn" href="https://github.com/svandragt/every">&#8599; GitHub</a>
+    
+  </div>
+</div>
+
+<div class="readme">
+  <h1>Every</h1>
+<p>Every is a self-hosted tracker for recurring activities. Log a haircut, watering the plants or changing a filter. Every learns the rhythm from your history and can send one daily reminder through <a href="https://ntfy.sh">ntfy</a>.</p>
+<p>Designed for one person using one primary device. The Svelte web app works offline after the first successful load. A Go server stores your history in SQLite and schedules reminders even when the app is closed.</p>
+<h2>Run with Docker Compose</h2>
+<p>You'll need Git, OpenSSL and Docker with the Compose plugin. From a fresh checkout, run the following in a POSIX shell.</p>
+<pre><code class="language-sh">git clone https://github.com/svandragt/every.git
+cd every
+(umask 077 &amp;&amp; printf 'EVERY_CODE=%s\nTZ=UTC\n' &quot;$(openssl rand -hex 24)&quot; &gt; .env)
+docker compose up -d --build
+</code></pre>
+<p>Open <a href="http://localhost:8787">localhost:8787</a> <strong>on the Docker host</strong>. Enter the value of <code>EVERY_CODE</code> from <code>.env</code>. Keep this file private. Only generate it on first install.</p>
+<p>Set your time zone in <code>.env</code> before enabling reminders. Run <code>docker compose up -d</code> after changing settings.</p>
+<p>| Variable | Default | Purpose |
+| --- | --- | --- |
+| <code>EVERY_CODE</code> | Required | Shared access code of at least 16 characters. Use the generated random value. |
+| <code>TZ</code> | <code>UTC</code> | Server time zone for the daily digest, e.g. <code>Europe/Paris</code>. Match your device's time zone. |
+| <code>EVERY_PORT</code> | <code>8787</code> | Loopback port on the Docker host. |
+| <code>NTFY_TOKEN</code> | Empty | Optional publish token for a protected topic on ntfy.sh. |</p>
+<h3>Install on a phone</h3>
+<p>The default port only accepts connections from the host. To use a phone, put a trusted HTTPS reverse proxy on the same host and restrict access to your private network or VPN. Serve Every at the root of a dedicated hostname. Forward all paths, including <code>/api</code>, and preserve the Authorization header.</p>
+<p>For example, with Caddy installed on the host, substitute a private DNS name that resolves to your server. This example uses Caddy's internal CA.</p>
+<pre><code class="language-Caddyfile">every.home.arpa {
+    tls internal
+    reverse_proxy 127.0.0.1:8787
+}
+</code></pre>
+<p>Restrict proxy access using your firewall. Install and trust the CA's <strong>public certificate</strong> on the phone using a trusted transfer method, or use a certificate the phone already trusts. Never copy the CA private key. Resolve browser security warnings before entering the access code.</p>
+<p>On iPhone, open the HTTPS site in Safari, choose <strong>Share → Add to Home Screen</strong>, then launch the installed app and sign in while online. Browser and Home Screen storage can be separate. The app stores your access code and cached data on that device.</p>
+<h2>Log an activity</h2>
+<ul>
+<li>Type in the bottom field to filter tasks. Tap the circle beside a match to log it. Return logs an exact match or creates a new task.</li>
+<li>Tap a task name to add earlier dates, rename, pause or change its schedule. Rename to an existing name to merge histories after confirmation.</li>
+<li>Every counts one completion per calendar day. Automatic reminders begin after three separate days. The interval is the rounded median of the last seven gaps, or all available gaps if fewer. Gaps of 6, 7 and 12 days predict a 7-day interval.</li>
+<li>Choose <strong>Fixed</strong> for a known interval or <strong>Track only</strong> to keep a history without reminders. Set days before due for advance notice. Swipe left to snooze until tomorrow.</li>
+<li>Offline changes sync when the app reconnects. Until then the server uses the last synced schedule. If two clients conflict, export local changes before reloading server data and re-entering missing changes.</li>
+</ul>
+<h2>Optional daily digest</h2>
+<p>Subscribe to a random topic in the ntfy app. You can generate a topic name with <code>openssl rand -hex 24</code>. In Every's Settings, enter the same topic name without a URL, select a time and save. Leave the topic empty to disable notifications.</p>
+<p>Anyone who knows an unprotected topic can read or publish messages. Task names are hidden by default. If you enable names, they are sent to ntfy.sh. Even with names hidden, the service receives the topic and timing.</p>
+<p>The server checks every minute. After the chosen time, it sends one digest if anything needs attention. Overdue items return each day until completed, paused or snoozed. Delivery is best effort. Keep independent reminders for anything critical.</p>
+<h2>Updates and backups</h2>
+<p>Keep the same Compose project name so the same named volume is mounted. The database is at <code>/data/every.db</code> inside the container. To take a consistent backup, stop the service briefly.</p>
+<pre><code class="language-sh">docker compose stop every
+docker compose cp every:/data/every.db ../every-backup.db
+docker compose start every
+</code></pre>
+<p>Protect the backup and save <code>.env</code> separately. Settings also offers a JSON export that includes the topic. Avoid <code>docker compose down -v</code> unless you intend to delete the data.</p>
+<p>To update, back up first, then run <code>git pull --ff-only</code> and <code>docker compose up -d --build</code>. Check startup with <code>docker compose logs --tail 30 every</code>.</p>
+<h3>Deploying to a separate Compose directory</h3>
+<p>For a running installation with private configuration, run these commands from the Git checkout on the Docker host. Substitute the existing deployment directory and Compose project name.</p>
+<pre><code class="language-sh">git pull --ff-only
+./deploy.sh &quot;$HOME/apps/every-app&quot; every HEAD
+</code></pre>
+<p>The Linux script requires Bash, flock, curl, tar and Docker Compose. It expects the standard project image and named data volume, a localhost port, and an existing compose.yaml and .env. Shell variables override .env, so clear any development overrides first.</p>
+<p>Only committed files from the selected revision enter the build. The script briefly stops Every to copy /data into a private, timestamped directory under a sibling PROJECT-backups directory. It then starts the app and checks the local homepage. Other services and deployment files stay in place. Use the script for future updates because rebuilding in the deployment directory would use its old source files.</p>
+<p>If activation fails, the script attempts to restart the previous image. To redeploy a known good commit, replace HEAD with its SHA. Neither operation reverses database changes. Keep off-host backups and manage retention separately.</p>
+<h2>Development</h2>
+<p>Use Go 1.25 or newer, a C compiler with CGO enabled, Node.js 24 and npm. Go embeds the built frontend, so build it before compiling or running Go.</p>
+<pre><code class="language-sh">npm ci
+npx playwright install chromium
+npm test
+npx svelte-check
+export EVERY_CODE=&quot;$(openssl rand -hex 24)&quot;
+go run .
+</code></pre>
+<p>For an interactive development session set <code>EVERY_CODE</code> to a random value you have saved. The standalone server defaults to <code>127.0.0.1:8787</code> and <code>every.db</code>. Override with <code>ADDR</code> and <code>DB_PATH</code>. Tests use a temporary SQLite database, a mock notification endpoint and Chromium at a mobile viewport.</p>
+<h2>License</h2>
+<p><a href="LICENSE">GNU General Public License version 3 only</a> (GPL-3.0-only).</p>
+
+</div>
+
+  </main>
+
+  <footer class="site-footer">
+    Built with <a href="https://tools.vandragt.com/toolhub/">ToolHub</a>
+  </footer>
+</body>
+</html>
