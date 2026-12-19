@@ -138,6 +138,18 @@ events log: ~/.local/state/envlock/3f9a1c07d2b4/events.log
 <p><code>--need</code> and <code>--want</code> take any attribute the pool reports, such as <code>php=8.2</code>, and repeat for more than one.</p>
 <p>To keep tickets off old versions, set <code>ENVPOOL_MIN=&quot;wp=7.1 php=8.2&quot;</code> in <code>.envpool</code> to what production runs. A ticket then gets an environment at or above those versions, and envlock updates one that is older before it leases it. <code>--need</code> and <code>--want</code> refuse an older version. Newer environments are leased as they are. VIP only. The pool's configure step must also update the database, as <code>wp core update-db</code> does in the VIP example.</p>
 <p>An agent that waits at a permission prompt keeps its lease. To free an environment early, run <code>envlock release</code> from the ticket's worktree. <code>envlock env</code> prints the environment that the worktree leases.</p>
+<h2>Show a plugin branch in an environment</h2>
+<p>Some plugins live in their own repos, such as one that Composer installs into <code>wp-content/plugins</code>. To demo a branch of such a plugin, check the branch out in its own worktree and build it. Then, from the ticket's worktree while it holds a lease, run:</p>
+<pre><code class="language-bash">envlock mount ~/worktrees/my-plugin/ABC-102 wp-content/plugins/my-plugin
+</code></pre>
+<p>The first argument is the plugin's worktree. The second is the plugin's folder, relative to the ticket's worktree. The environment serves the plugin worktree's code in place of that folder, and envlock adds no file that git sees in either repo. envlock does not build the plugin, so build it first.</p>
+<ul>
+<li>A second <code>mount</code> adds to the first, and mounting the same folder again replaces its source.</li>
+<li>The site's PHP can write into the mounted worktree.</li>
+<li><code>envlock status</code> lists each mount under its environment.</li>
+<li>Only pools that define <code>envpool_mount</code> support it. The DDEV example does, and restarts the environment, so the site is down for a moment.</li>
+</ul>
+<p>The mount stays after the lease ends, so you can look at the demo. The next new lease of the environment removes it, for example <code>envlock release</code> and then <code>envlock acquire</code>. To reset the demo's data as well, add <code>--fresh</code>: <code>envlock acquire --fresh</code>.</p>
 <h2>Look after the pool</h2>
 <p>envlock grows, shrinks and stops the pool by itself:</p>
 <ul>
