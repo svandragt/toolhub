@@ -136,11 +136,12 @@ goes ahead. Deleting or pruning a milestone clears <code>parent</code> on its ch
 <p>| Variable | Default |
 |---|---|
 | <code>PARK_DB</code> | <code>~/.local/share/park/park.db</code> (XDG-aware) |
-| <code>PARK_SYNC_DIR</code> | unset; when set, park writes and reads sync logs there |</p>
-<p>To test with a throwaway database, unset <code>PARK_SYNC_DIR</code> as well. While it is
-set, every database you point park at reads and writes the same sync log, so
-test items reach your real items:</p>
-<pre><code class="language-bash">env -u PARK_SYNC_DIR PARK_DB=/tmp/park-test.db park list
+| <code>PARK_SYNC_DIR</code> | unset; when set, park writes and reads sync logs there |
+| <code>PARK_SCRATCH_DB</code> | unset; when set, park uses this throwaway database and ignores <code>PARK_SYNC_DIR</code> |</p>
+<p>To test with a throwaway database, set <code>PARK_SCRATCH_DB</code>. Don't use <code>PARK_DB</code>
+for a test, because it still syncs while <code>PARK_SYNC_DIR</code> is set. A scratch
+database ignores <code>PARK_SYNC_DIR</code>, so test items never reach your real items:</p>
+<pre><code class="language-bash">PARK_SCRATCH_DB=/tmp/park-test.db park list
 </code></pre>
 <h2>Sync across machines</h2>
 <p>To use park on more than one machine, give each machine its own log file in a
