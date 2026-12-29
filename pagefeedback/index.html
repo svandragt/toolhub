@@ -66,7 +66,9 @@
 <div class="readme">
   <h1>Pagefeedback</h1>
 <p>Find out which pages visitors find helpful and why. The JavaScript widget works on static sites, including GitHub Pages. You can add it to your HTML without running any server-side code on that site.</p>
-<p>You can run your own Pagefeedback server for all your sites. The server is written in <a href="https://github.com/svandragt/ciplang">Cip</a> and stores feedback in SQLite. <a href="#run-a-local-example">Try it locally</a> or check the <a href="#hosting-requirements">hosting requirements</a> for a live site.</p>
+<p>You can run one Pagefeedback server for all your sites. It stores feedback in SQLite.</p>
+<p><strong><a href="https://github.com/svandragt/pagefeedback/releases/latest">Download the latest release for Linux x86-64</a></strong> to run Pagefeedback without installing Cip. Choose the <code>.tar.gz</code> bundle for the server, dashboard and widget, or <a href="https://github.com/svandragt/pagefeedback/releases/latest/download/pagefeedback-linux-amd64">download the server binary alone</a>. The release includes setup instructions and SHA-256 checksums.</p>
+<p>The <a href="https://github.com/svandragt/pagefeedback/blob/v0.1.0/app/main.cip#L224-L245">server startup code</a> shows how readable Cip can be.</p>
 <p>Register your website in the private dashboard, choose a question and paste the snippet into your page template. Visitors can vote immediately and add a reason. Changing the vote clears the reason. Paths can contain up to 4,096 characters. Use HTTPS or localhost. Editing works across reloads in the same tab when session storage is available.</p>
 <p><strong>What’s working</strong> shows up to five pages with the biggest increases in upvotes. <strong>What needs attention</strong> does the same for downvotes. A page can appear in both lists. Until both periods are complete, the lists show current counts. Expand <strong>All pages</strong> to find any page with feedback.</p>
 <p>The dashboard compares the last 30 complete UTC days with the preceding 30. With fewer than 30 votes in the recent period, it compares the last three complete months with the preceding three. The current month still appears in the monthly totals. Individual feedback expires after 90 days. Monthly counts remain.</p>
@@ -79,24 +81,10 @@
 <h3>Visitor widget</h3>
 <p><img src="docs/screenshots/widget.png" alt="A visitor selects No and can add a reason below the voting buttons." /></p>
 <h2>Run a local example</h2>
-<h3>1. Get the source and tools</h3>
-<p>You need access to both repositories to build from source. On Linux, install Git, uv, Python 3.12 or later, Node.js 24 or 26, npm, nginx, OpenSSL and SQLite. Use a separate checkout for the example because the tests change its database.</p>
-<pre><code class="language-sh">git clone https://github.com/svandragt/pagefeedback.git
-cd pagefeedback
-git clone https://github.com/svandragt/ciplang.git ../ciplang
-export CIPLANG_HOME=&quot;$(cd ../ciplang &amp;&amp; pwd)&quot;
-git -C &quot;$CIPLANG_HOME&quot; checkout --detach &quot;$(cat .cip-version)&quot;
-uv sync --project &quot;$CIPLANG_HOME&quot; --locked
-</code></pre>
-<h3>2. Build the dashboard and start the server</h3>
-<p>Run these commands from the Pagefeedback directory. Keep this terminal open.</p>
-<pre><code class="language-sh">npm ci
-npm run build
-mkdir -p .local/logs
-printf http://127.0.0.1:18733 &gt; .local/dashboard-origin
-printf 'owner:%s\n' &quot;$(openssl passwd -apr1 local-test)&quot; &gt; .local/passwd
-(cd .local &amp;&amp; &quot;$CIPLANG_HOME/.venv/bin/cip&quot; run ../app)
-</code></pre>
+<h3>1. Download the bundle</h3>
+<p>Download the Linux x86-64 archive and <code>SHA256SUMS</code> from the <a href="https://github.com/svandragt/pagefeedback/releases/latest">latest release</a>. To build from source instead, follow the <a href="docs/development.md">development guide</a>.</p>
+<h3>2. Start the server</h3>
+<p>Follow the installation commands on the release page to verify and unpack the archive, create the local test credentials and start Pagefeedback. Leave the server running.</p>
 <h3>3. Start the local proxy</h3>
 <p>When the server prints <code>Listening on http://127.0.0.1:8733</code>, open a second terminal in the Pagefeedback directory and start nginx.</p>
 <pre><code class="language-sh">nginx -e stderr -p &quot;$PWD/.local/&quot; -c &quot;$PWD/tests/nginx.conf&quot;
@@ -109,42 +97,12 @@ printf 'owner:%s\n' &quot;$(openssl passwd -apr1 local-test)&quot; &gt; .local/p
 <p>For a live site, first follow the <a href="#hosting-requirements">hosting requirements</a>. Register the site's HTTPS origin, such as <code>https://example.com</code>, in your live dashboard. Copy the snippet under <strong>Add feedback to your template</strong> and paste it where the question should appear. This also works on static HTML pages.</p>
 <h2>Configure the server</h2>
 <p>The server listens on <code>127.0.0.1:8733</code> and opens <code>votes.sqlite3</code> by default. To change either setting, use <code>--port</code> or <code>--database</code>. Use a decimal port from 1 to 65535. You can separate an option and its value with a space or <code>=</code>. For example, <code>--port=09000</code> and <code>--port 9000</code> select the same port.</p>
-<p>You can end the options with <code>--</code>. Pagefeedback rejects any arguments after it. Use <code>--help</code> on its own.</p>
-<p>To build a Linux executable from the project root, install Go 1.25 or later, a C compiler and the SQLite development headers. Use the Cip checkout from step 1.</p>
-<pre><code class="language-sh">&quot;$CIPLANG_HOME/.venv/bin/cip&quot; build --sqlite app/main.cip -o .local/pagefeedback
+<p>Run these commands from the unpacked bundle after stopping the example server.</p>
+<pre><code class="language-sh">./pagefeedback --help
+(cd .local &amp;&amp; ../pagefeedback --port 9000 --database votes.sqlite3)
 </code></pre>
-<p>Run the binary from the directory containing <code>dashboard-origin</code>. It needs the SQLite runtime. You do not need Cip on the host running the binary. The proxy serves the built dashboard and widget from <code>public/</code>.</p>
-<p>From the project root, open a new terminal for this example.</p>
-<pre><code class="language-sh">cd .local
-./pagefeedback --help
-mkdir -p data
-./pagefeedback --port 9000 --database ./data/feedback.sqlite3
-</code></pre>
-<p>With the interpreter, pass the same options after <code>--</code>. For example, from the project root, run the following command after stopping the example server.</p>
-<pre><code class="language-sh">(cd .local &amp;&amp; &quot;$CIPLANG_HOME/.venv/bin/cip&quot; run ../app -- --port 9000 --database votes.sqlite3)
-</code></pre>
-<p>To use a filename that starts with two hyphens, use <code>--database=--votes</code> or <code>--database ./--votes</code>. The server rejects <code>--database --votes</code> before opening SQLite.</p>
 <p>Use a file path in an existing directory. Pagefeedback rejects SQLite URIs starting with <code>file:</code> and the in-memory database name <code>:memory:</code>. A new filename creates an empty database. To keep your feedback, point to the existing file. Relative paths start in the working directory. The server always reads <code>dashboard-origin</code> from that directory, even when the database lives elsewhere.</p>
 <p>If you change the port, update all three <code>proxy_pass</code> targets in your own copy of <code>tests/nginx.conf</code> and reload nginx. The local example and tests use the default port.</p>
-<h2>Check the example</h2>
-<h3>Test the command line</h3>
-<p>Stop the example server so port 8733 is free. From the project root, run the first command to test the interpreter. Run the second after building the Linux executable. Each test uses a temporary database.</p>
-<pre><code class="language-sh">node tests/cli.cjs &quot;$CIPLANG_HOME/.venv/bin/cip&quot; run &quot;$PWD/app&quot; --
-node tests/cli.cjs &quot;$PWD/.local/pagefeedback&quot;
-</code></pre>
-<h3>Test the dashboard and widget</h3>
-<p>Restart the example server with its default settings. Use Playwright Core with Chromium. Set <code>CHROME</code> to your Chromium executable if you use a separate installation.</p>
-<pre><code class="language-sh">npx --no-install playwright-core install chromium
-node tests/periods.mjs
-node tests/api.cjs
-node tests/homepage.cjs
-node tests/browser.cjs
-node tests/rankings.cjs
-sqlite3 .local/votes.sqlite3 &lt; tests/retention.sql
-</code></pre>
-<p>Restart the application twice. Run <code>node tests/retention.cjs</code> after each restart to check that expired votes count once.</p>
-<h2>Rebuild the dashboard</h2>
-<p>After changing files in <code>dashboard/</code>, run <code>npm run build</code> and reload the dashboard. Include the generated <code>public/dashboard/</code> directory when you deploy. The widget runs separately from the dashboard.</p>
 <h2>Hosting requirements</h2>
 <p>The local example uses HTTP and test credentials. Before you go live, check the following settings on a test server.</p>
 <h3>Protect the dashboard</h3>

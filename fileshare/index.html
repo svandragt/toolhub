@@ -71,7 +71,7 @@
 </ul>
 <h2>Requirements</h2>
 <ul>
-<li>PHP 8.2+ with the <code>fileinfo</code> extension</li>
+<li>PHP 8.3 or later with the <code>fileinfo</code> extension</li>
 <li>Nginx (or Apache) — see configuration below</li>
 </ul>
 <h2>Installation</h2>
@@ -95,6 +95,8 @@ CRON_SECRET=...
 chown www-data: uploads data   # replace www-data with your PHP-FPM user if different
 </code></pre>
 <h2>Development server</h2>
+<p>Devbox and GitHub Actions both select PHP 8.3. The Devbox lockfile records the exact patch release used locally.</p>
+<p>On an Intel Mac, use a local PHP installation that meets the requirements above. The PHP release locked in Devbox has no Intel Mac build.</p>
 <pre><code class="language-bash">make serve
 # → http://localhost:8000
 </code></pre>
@@ -136,9 +138,11 @@ data/
 | <code>POST</code> | <code>/expiry/{path}</code> | Set or update expiry |
 | <code>GET</code> | <code>/cron</code> | Delete expired files (403 without a valid <code>X-Cron-Secret</code> header or <code>?secret=</code> parameter) |</p>
 <h2>Nginx configuration</h2>
+<p>Use the socket configured for your PHP-FPM pool. This example uses PHP 8.3.</p>
 <pre><code class="language-nginx">server {
     listen 443 ssl;
     root /path/to/fileshare/src;
+    index index.php;
 
     # Match the application's 50 MB limit
     client_max_body_size 50M;
@@ -150,10 +154,14 @@ data/
         try_files $uri $uri/ /index.php$is_args$args;
     }
 
-    location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+    location = /index.php {
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+
+    location ~ \.php$ {
+        rewrite ^ /index.php last;
     }
 }
 </code></pre>

@@ -100,7 +100,7 @@
 <p>Albums you open any other way are not added automatically. On those pages, click <strong>Add to wishlist (stream2bc)</strong> to add the album, and an alert says whether it worked. To turn the automatic adding off, choose &quot;stream2bc: auto-wishlist on/off&quot; in the userscript manager's menu. The same entry turns it back on.</p>
 <p>First time: open the browser console, open an album from the list, then check the <code>stream2bc: resolved fields</code> line. The script reads the album id from a page key that is not confirmed yet. The console also shows the key names of the page data it can read your fan id from. If any field is missing, nothing is posted and the missing field is named.</p>
 <h2>Tests</h2>
-<pre><code class="language-sh">uv run --with pytest --with tidalapi==0.8.11 pytest
+<pre><code class="language-sh">uv run --with pytest --with requests --with tidalapi==0.8.11 pytest
 node --test stream2bc.user.test.js
 </code></pre>
 

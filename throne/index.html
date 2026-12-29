@@ -59,18 +59,19 @@
   <h1>Throne (Window Manager Ruler)</h1>
 <p>Automatically applies window manager properties when applications open.</p>
 <h2>Requirements</h2>
-<pre><code>uv add python-xlib tomli        # tomli only needed on Python &lt; 3.11
-sudo apt install wmctrl xdotool x11-utils  # x11-utils provides xprop
+<pre><code class="language-bash">make deps
 </code></pre>
+<p>On Debian and Ubuntu, this installs the Python packages and X11 tools through apt.
+On other distributions, install Xlib for <code>/usr/bin/python3</code> and install <code>wmctrl</code>,
+<code>xdotool</code> and <code>xprop</code>. Python versions earlier than 3.11 also need <code>tomli</code>.</p>
 <h2>Usage</h2>
-<pre><code class="language-bash"># Install config
-mkdir -p ~/.config/throne
-cp rules.example.toml ~/.config/throne/rules.toml
-
-# Run
-python throne.py
+<pre><code class="language-bash">make install
+make run
 </code></pre>
-<p>To run on login, add to your session autostart (e.g. <code>~/.xprofile</code> or a systemd user service).</p>
+<p><code>make install</code> copies Throne to <code>~/.local/bin/throne</code> and creates a rules file if you do not have one.
+To start Throne now and enable the systemd user service for future logins, run <code>make enable</code>.
+To upgrade an existing user service, install the dependencies, copy the updated
+unit, and restart the service with <code>make deps &amp;&amp; make enable &amp;&amp; make reload</code>.</p>
 <h2>Identifying a window's class</h2>
 <p>Run this, then click the target window:</p>
 <pre><code class="language-bash">xprop WM_CLASS
