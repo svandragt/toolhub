@@ -95,6 +95,14 @@
 <p>Open <a href="http://127.0.0.1:18734/page.html">the test page</a>, choose <strong>Yes</strong> or <strong>No</strong> and send a reason. Reload the dashboard. Look for your reason under <strong>Recent feedback</strong>. Expand <strong>All pages</strong> and select <code>/page.html</code> to see the vote. The ranking uses complete periods, so today's vote appears in the monthly totals first.</p>
 <h3>6. Add the widget to your own site</h3>
 <p>For a live site, first follow the <a href="#hosting-requirements">hosting requirements</a>. Register the site's HTTPS origin, such as <code>https://example.com</code>, in your live dashboard. Copy the snippet under <strong>Add feedback to your template</strong> and paste it where the question should appear. This also works on static HTML pages.</p>
+<h3>Customise an embed</h3>
+<p>Choose a default question in the dashboard. <strong>Was this useful to you?</strong> works for feedback about a service. To use different wording on one embed, add <code>data-question</code> with up to 200 characters of plain text. Blank or longer values use the dashboard question.</p>
+<p>For a private page, set a fixed <code>data-path</code> label and add <code>referrerpolicy=&quot;no-referrer&quot;</code> to the script tag. Use a literal label such as <code>/digest/:token</code> for every digest page. Keep private tokens out of the label. Only enable the embed once you have verified that the served widget supports <code>data-path</code>. Older scripts use the actual pathname. Replace <code>YOUR_SITE_ID</code> with the site ID from the dashboard snippet.</p>
+<pre><code class="language-html">&lt;script defer src=&quot;https://feedback.example.com/widget.js&quot; data-site=&quot;YOUR_SITE_ID&quot;
+        data-path=&quot;/digest/:token&quot; data-question=&quot;Is this service useful to you?&quot;
+        referrerpolicy=&quot;no-referrer&quot;&gt;&lt;/script&gt;
+</code></pre>
+<p>Labels must start with <code>/</code> and contain at most 4,096 characters. Query strings, fragments and null characters are invalid. An invalid label disables the widget. Without <code>data-path</code>, the widget uses the page pathname. Embeds on the same origin with the same script URL, site and label share one vote per browser tab. Changes to the question leave previous votes grouped under that same label.</p>
 <h2>Configure the server</h2>
 <p>The server listens on <code>127.0.0.1:8733</code> and opens <code>votes.sqlite3</code> by default. To change either setting, use <code>--port</code> or <code>--database</code>. Use a decimal port from 1 to 65535. You can separate an option and its value with a space or <code>=</code>. For example, <code>--port=09000</code> and <code>--port 9000</code> select the same port.</p>
 <p>Run these commands from the unpacked bundle after stopping the example server.</p>
@@ -103,6 +111,13 @@
 </code></pre>
 <p>Use a file path in an existing directory. Pagefeedback rejects SQLite URIs starting with <code>file:</code> and the in-memory database name <code>:memory:</code>. A new filename creates an empty database. To keep your feedback, point to the existing file. Relative paths start in the working directory. The server always reads <code>dashboard-origin</code> from that directory, even when the database lives elsewhere.</p>
 <p>If you change the port, update all three <code>proxy_pass</code> targets in your own copy of <code>tests/nginx.conf</code> and reload nginx. The local example and tests use the default port.</p>
+<h2>Register a site from a deploy script</h2>
+<p>Run <code>register-site</code> on the server with the website's origin and the database path that Pagefeedback uses. The command can run before the server starts. It prints the site ID to standard output.</p>
+<pre><code class="language-sh">site_id=$(./pagefeedback register-site --origin https://example.com --database ./votes.sqlite3) || exit 1
+</code></pre>
+<p>Use the captured ID for the widget's <code>data-site</code> attribute. Run the command as a user who can write to the database and its directory. It uses <code>votes.sqlite3</code> in the current directory if you omit <code>--database</code>.</p>
+<p>Registering the same origin again keeps its site ID and votes. To change the question, add <code>--question 'Was this clear?'</code> using one of the dashboard presets. Without <code>--question</code>, a new site uses “Was this page helpful?” and an existing site keeps its question.</p>
+<p>If SQLite reports that the database is busy, retry after the other write finishes.</p>
 <h2>Hosting requirements</h2>
 <p>The local example uses HTTP and test credentials. Before you go live, check the following settings on a test server.</p>
 <h3>Protect the dashboard</h3>
